@@ -624,13 +624,23 @@ class SpecLibBase:
         """
         return self._get_hdf_to_load(hdf_file).__getattribute__(df_name).values
 
-    def save_hdf(self, hdf_file: str, save_mod_seq_in_other_df: bool = False):
+    def save_hdf(
+        self,
+        hdf_file: str,
+        save_mod_seq_in_other_df: bool = False,
+        string_storage: str = "vlen",
+    ):
         """Save library dataframes into hdf_file.
 
         Parameters
         ----------
         hdf_file : str
             The hdf file path to save
+
+        string_storage : str
+            How the text columns (sequence, mods, proteins, ...) are stored, see :class:`alphabase.io.hdf.HDF_File`.
+            "dictionary" makes a library of millions of precursors load several times faster, but it can only be
+            read by an alphabase that knows this storage. Defaults to "vlen", which every alphabase reads.
 
         save_mod_seq_in_other_df : bool
             If True: save `self.precursor_df` into two hdf groups in hdf_file,
@@ -659,7 +669,13 @@ class SpecLibBase:
             Defaults to False.
 
         """
-        _hdf = HDF_File(hdf_file, read_only=False, truncate=True, delete_existing=True)
+        _hdf = HDF_File(
+            hdf_file,
+            read_only=False,
+            truncate=True,
+            delete_existing=True,
+            string_storage=string_storage,
+        )
         if "mod_seq_charge_hash" not in self._precursor_df.columns:
             self.hash_precursor_df()
 
