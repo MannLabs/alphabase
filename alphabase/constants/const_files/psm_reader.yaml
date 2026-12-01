@@ -814,7 +814,7 @@ peaks_library:
 
 sage:
   reader_type: sage
-  rt_unit: second
+  rt_unit: minute
   column_mapping:
     'modified_sequence': 'peptide'
     'sequence': 'stripped_peptide'
