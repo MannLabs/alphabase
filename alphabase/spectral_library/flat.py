@@ -152,7 +152,7 @@ class SpecLibFlat(SpecLibBase):
                 DeprecationWarning,
             )
 
-    def save_hdf(self, hdf_file: str):
+    def save_hdf(self, hdf_file: str, string_storage: str = "vlen"):
         """Save library dataframes into hdf_file.
         For `self.precursor_df`, this method will save it into two hdf groups:
         hdf_file: `library/precursor_df` and `library/mod_seq_df`.
@@ -175,9 +175,18 @@ class SpecLibFlat(SpecLibBase):
         hdf_file : str
             the hdf file path to save
 
+        string_storage : str
+            How the text columns are stored, see :meth:`SpecLibBase.save_hdf`. Defaults to "vlen".
+
         """
-        super().save_hdf(hdf_file)
-        _hdf = HDF_File(hdf_file, read_only=False, truncate=True, delete_existing=False)
+        super().save_hdf(hdf_file, string_storage=string_storage)
+        _hdf = HDF_File(
+            hdf_file,
+            read_only=False,
+            truncate=True,
+            delete_existing=False,
+            string_storage=string_storage,
+        )
         _hdf.library.fragment_df = self.fragment_df
         _hdf.library.protein_df = self.protein_df
         _hdf.library.fragment_mz_df = self.fragment_mz_df
