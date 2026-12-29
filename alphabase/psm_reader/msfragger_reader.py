@@ -151,8 +151,7 @@ class MSFraggerModificationTranslator:
         mods_list = []
         sites_list = []
 
-        for _, row in psm_df.iterrows():
-            assigned_mods = row.get(PsmDfCols.TMP_MODS, "")
+        for assigned_mods in psm_df.get(PsmDfCols.TMP_MODS, [""] * len(psm_df)):
             mods, sites = self._parse_assigned_modifications(assigned_mods)
             mods_list.append(mods)
             sites_list.append(sites)
@@ -422,9 +421,9 @@ class MSFraggerPsmTsvReader(PSMReaderBase):
 
     def _pre_process(self, df: pd.DataFrame) -> pd.DataFrame:
         """MSFragger PSM TSV preprocessing."""
-        df[[PsmDfCols.RAW_NAME, PsmDfCols.SCAN_NUM]] = (
-            df["Spectrum"].str.split(".").apply(lambda x: pd.Series([x[0], int(x[1])]))
-        )
+        spectrum_parts = df["Spectrum"].str.split(".")
+        df[PsmDfCols.RAW_NAME] = [parts[0] for parts in spectrum_parts]
+        df[PsmDfCols.SCAN_NUM] = [int(parts[1]) for parts in spectrum_parts]
         return df
 
     def _translate_decoy(self) -> None:
