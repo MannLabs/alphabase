@@ -62,6 +62,12 @@ class TestDataProcessing:
         assert processed[PsmDfCols.SCAN_NUM].tolist() == [1234, 1235]
         assert processed["Peptide"].tolist() == ["PEPTIDE", ""]
 
+    def test_preprocessing_empty_file(self, reader):
+        """Test preprocessing accepts a file without PSMs."""
+        processed = reader._pre_process(pd.DataFrame({"Spectrum": []}, dtype=object))
+        assert len(processed) == 0
+        assert {PsmDfCols.RAW_NAME, PsmDfCols.SCAN_NUM} <= set(processed.columns)
+
     def test_decoy_translation(self, reader):
         """Test decoy translation converts string to int."""
         reader._psm_df = pd.DataFrame({PsmDfCols.DECOY: ["true", "false"]})
